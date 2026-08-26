@@ -1,4 +1,5 @@
-module"rgs" {
-  source = "../../module/azurerm_rg"
-  rg     = var.rg
+module "rg" {
+  source = "../../Module/azurerm_rg"
+  rg =var.rg
+  
 }
