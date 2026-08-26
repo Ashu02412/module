@@ -59,12 +59,11 @@ jobs:
       # 6. Terraform Init with Azure Remote Backend
       - name: Terraform Init
         run: |
-         terraform init \
+          terraform init \
             -backend-config="resource_group_name=all_purpose_rg" \
             -backend-config="storage_account_name=stgsandboxinfra" \
             -backend-config="container_name=containersandboxinfra" \
             -backend-config="key=dev.tfstate"
-            
 
       # 7. Terraform Validate
       - name: Terraform Validate
@@ -74,19 +73,23 @@ jobs:
       - name: Terraform Plan
         run: terraform plan
 
-        # ============================================================
-  # MAIN BRANCH
-  # Terraform Format + Init + Validate + Plan + Apply
-  # ============================================================
+      # ============================================================
+      # MAIN BRANCH
+      # Terraform Format + Init + Validate + Plan + Apply
+      # ============================================================
 
   terraform-main:
     name: Terraform Plan and Apply - Main
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ./Environment/dev
+
     steps:
 
-      # - 1. Checkout repository
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -94,7 +97,7 @@ jobs:
       - name: Azure Login
         uses: azure/login@v2
         with:
-           creds: |
+          creds: |
             {
               "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
               "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
@@ -118,12 +121,11 @@ jobs:
       # 6. Terraform Init with Azure Remote Backend
       - name: Terraform Init
         run: |
-         terraform init \
+          terraform init \
             -backend-config="resource_group_name=all_purpose_rg" \
             -backend-config="storage_account_name=stgsandboxinfra" \
             -backend-config="container_name=containersandboxinfra" \
             -backend-config="key=dev.tfstate"
-            
 
       # 7. Terraform Validate
       - name: Terraform Validate
@@ -131,8 +133,8 @@ jobs:
 
       # 8. Terraform Plan
       - name: Terraform Plan
-      working-directory: ./Environment/dev
-        run: terraform plan
+        run: terraform plan -out=tfplan
+
       # --------------------------------------------------------
       # Terraform Apply
       # --------------------------------------------------------
