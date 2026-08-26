@@ -75,68 +75,53 @@ jobs:
         run: terraform plan
 
         # ============================================================
-  # MAIN BRANCH
-  # Terraform Format + Init + Validate + Plan + Apply
-  # ============================================================
+ terraform-main:
+  name: Terraform Plan and Apply - Main
+  if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  runs-on: ubuntu-latest
 
-  terraform-main:
-    name: Terraform Plan and Apply - Main
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-
-    steps:
-
-      # - 1. Checkout repository
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # 2. Login to Azure using Service Principal
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-           creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
-
-      # 3. Install Terraform
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-
-      # 4. Check Terraform version
-      - name: Terraform Version
-        run: terraform version
-
-      # --------------------------------------------------------
-      # 5. Terraform Format
-      - name: Terraform Format Check
-        run: terraform fmt -recursive
-
-      # 6. Terraform Init with Azure Remote Backend
-      - name: Terraform Init
-        run: |
-         terraform init \
-            -backend-config="resource_group_name=all_purpose_rg" \
-            -backend-config="storage_account_name=stgsandboxinfra" \
-            -backend-config="container_name=containersandboxinfra" \
-            -backend-config="key=dev.tfstate"
-            
-
-      # 7. Terraform Validate
-      - name: Terraform Validate
-        run: terraform validate
-
-      # 8. Terraform Plan
-      - name: Terraform Plan
+  defaults:
+    run:
       working-directory: ./Environment/dev
-        run: terraform plan
-      # --------------------------------------------------------
-      # Terraform Apply
-      # --------------------------------------------------------
 
-      - name: Terraform Apply
-        working-directory: ./Environment/dev
-        run: terraform apply -auto-approve tfplan
+  steps:
+
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Azure Login
+      uses: azure/login@v2
+      with:
+        creds: |
+          {
+            "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+            "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+            "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+            "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+          }
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+
+    - name: Terraform Version
+      run: terraform version
+
+    - name: Terraform Format Check
+      run: terraform fmt -recursive
+
+    - name: Terraform Init
+      run: |
+        terraform init \
+          -backend-config="resource_group_name=all_purpose_rg" \
+          -backend-config="storage_account_name=stgsandboxinfra" \
+          -backend-config="container_name=containersandboxinfra" \
+          -backend-config="key=dev.tfstate"
+
+    - name: Terraform Validate
+      run: terraform validate
+
+    - name: Terraform Plan
+      run: terraform plan -out=tfplan
+
+    - name: Terraform Apply
+      run: terraform apply -auto-approve tfplan
