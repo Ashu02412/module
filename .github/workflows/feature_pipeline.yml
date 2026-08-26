@@ -131,6 +131,7 @@ jobs:
 
       # 8. Terraform Plan
       - name: Terraform Plan
+      working-directory: ./Environment/dev
         run: terraform plan
       # --------------------------------------------------------
       # Terraform Apply
